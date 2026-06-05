@@ -7,6 +7,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-examhub-secret-key-change-in-production'
 DEBUG = True
 ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = ['https://examhub-app.up.railway.app',
+    'http://examhub-app.up.railway.app']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
