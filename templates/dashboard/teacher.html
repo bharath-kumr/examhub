@@ -1,0 +1,121 @@
+{% extends "base/base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="mb-1 fw-bold">Welcome back, {{ request.user.first_name }}! 👋</h4>
+        <p class="text-muted mb-0">Here's what's happening with your exams.</p>
+    </div>
+    <a href="{% url 'exams:exam_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>New Exam
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_exams }}</div>
+            <div class="stat-label">Total Exams</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-success">{{ published_exams }}</div>
+            <div class="stat-label">Published</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value" style="color:#4f46e5">{{ total_attempts }}</div>
+            <div class="stat-label">Total Attempts</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-warning">{{ avg_pass_rate }}%</div>
+            <div class="stat-label">Avg Pass Rate</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between py-3 px-4">
+                <span>My Exams</span>
+                <a href="{% url 'dashboard:teacher_exams' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if exams %}
+                    <div class="list-group list-group-flush">
+                        {% for exam in exams %}
+                        <div class="list-group-item px-4 py-3">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="fw-bold">{{ exam.title }}</div>
+                                    <small class="text-muted">
+                                        {{ exam.total_questions }} questions &bull;
+                                        {{ exam.duration_minutes }}min &bull;
+                                        {{ exam.attempt_count }} attempt{{ exam.attempt_count|pluralize }}
+                                    </small>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge rounded-pill badge-{{ exam.status }}">{{ exam.get_status_display }}</span>
+                                    <a href="{% url 'dashboard:exam_analytics' exam.slug %}" class="btn btn-sm btn-light">
+                                        <i class="bi bi-bar-chart"></i>
+                                    </a>
+                                    <a href="{% url 'exams:question_list' exam.slug %}" class="btn btn-sm btn-light">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-journal-plus fs-1 d-block mb-2"></i>
+                        No exams yet. <a href="{% url 'exams:exam_create' %}">Create your first exam</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header py-3 px-4">Recent Student Attempts</div>
+            <div class="card-body p-0">
+                {% if recent_attempts %}
+                    <div class="list-group list-group-flush">
+                        {% for attempt in recent_attempts %}
+                        <div class="list-group-item px-4 py-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="user-avatar{% if attempt.passed %} bg-success{% else %} bg-danger{% endif %}" style="width:32px;height:32px;font-size:.75rem;">
+                                    {{ attempt.student.first_name|first }}{{ attempt.student.last_name|first }}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="small fw-bold">{{ attempt.student.get_full_name }}</div>
+                                    <div class="text-muted" style="font-size:.75rem">{{ attempt.exam.title|truncatechars:30 }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="small fw-bold {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">
+                                        {{ attempt.percentage|floatformat:0 }}%
+                                    </div>
+                                    <div style="font-size:.7rem" class="text-muted">{{ attempt.submitted_at|timesince }} ago</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">No attempts yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

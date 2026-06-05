@@ -1,0 +1,83 @@
+{% extends "base/base.html" %}
+{% block title %}Result: {{ exam.title }}{% endblock %}
+{% block page_title %}Exam Result{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card p-4 mb-4 text-center">
+            <div class="result-circle {% if attempt.passed %}passed{% else %}failed{% endif %} mb-3">
+                <div class="pct {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">
+                    {{ attempt.percentage|floatformat:0 }}%
+                </div>
+                <div class="label">{{ attempt.score }} / {{ attempt.total_marks }}</div>
+            </div>
+            {% if attempt.passed %}
+                <h4 class="fw-bold text-success">🎉 Congratulations! You Passed!</h4>
+            {% else %}
+                <h4 class="fw-bold text-danger">Better luck next time!</h4>
+            {% endif %}
+            <p class="text-muted mb-0">{{ exam.title }}</p>
+            <div class="row g-3 mt-3 text-center">
+                <div class="col-4">
+                    <div class="small text-muted">Score</div>
+                    <div class="fw-bold">{{ attempt.score }}/{{ attempt.total_marks }}</div>
+                </div>
+                <div class="col-4">
+                    <div class="small text-muted">Status</div>
+                    <span class="badge rounded-pill {% if attempt.passed %}badge-easy{% else %}badge-hard{% endif %}">
+                        {% if attempt.passed %}PASSED{% else %}FAILED{% endif %}
+                    </span>
+                </div>
+                <div class="col-4">
+                    <div class="small text-muted">Time Taken</div>
+                    <div class="fw-bold">{{ attempt.time_taken_seconds }}s</div>
+                </div>
+            </div>
+        </div>
+
+        {% if exam.show_result_immediately or request.user == exam.teacher %}
+        <h6 class="fw-bold mb-3">Answer Review</h6>
+        {% for answer in answers %}
+        <div class="card mb-3 p-4">
+            <div class="d-flex gap-3">
+                <div style="font-size:1.2rem">{% if answer.is_correct %}✅{% else %}❌{% endif %}</div>
+                <div class="flex-grow-1">
+                    <div class="fw-bold mb-2">Q{{ forloop.counter }}. {{ answer.question.text }}</div>
+                    {% for choice in answer.question.choices.all %}
+                    <div class="choice-label mb-1
+                        {% if choice in answer.selected_choices.all %}
+                            {% if choice.is_correct %}correct{% else %}incorrect{% endif %}
+                        {% elif choice.is_correct and exam.show_correct_answers %}correct{% endif %}">
+                        {% if choice.is_correct and exam.show_correct_answers %}
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        {% elif choice in answer.selected_choices.all and not choice.is_correct %}
+                            <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% else %}
+                            <i class="bi bi-circle text-muted"></i>
+                        {% endif %}
+                        {{ choice.text }}
+                    </div>
+                    {% endfor %}
+                    {% if answer.question.explanation %}
+                    <div class="mt-2 p-2 rounded-3 small" style="background:#f8fafc;border-left:3px solid #4f46e5">
+                        <strong>Explanation:</strong> {{ answer.question.explanation }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="d-flex gap-3 mt-4 flex-wrap">
+            <a href="{% url 'exams:exam_detail' exam.slug %}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Exam
+            </a>
+            <a href="{% url 'dashboard:home' %}" class="btn btn-light">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

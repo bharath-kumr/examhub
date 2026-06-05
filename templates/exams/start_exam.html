@@ -1,0 +1,46 @@
+{% extends "base/base.html" %}
+{% block title %}Start: {{ exam.title }}{% endblock %}
+{% block page_title %}Ready to Start?{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-5 text-center">
+            <div class="fs-1 mb-3">🎯</div>
+            <h4 class="fw-bold mb-2">{{ exam.title }}</h4>
+            <p class="text-muted mb-4">Make sure you're ready. The timer begins immediately.</p>
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <div class="p-3 rounded-3" style="background:#eef2ff">
+                        <div class="fw-bold" style="color:#4f46e5">{{ exam.total_questions }}</div>
+                        <small class="text-muted">Questions</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-3 rounded-3" style="background:#fef9c3">
+                        <div class="fw-bold">{{ exam.duration_minutes }}min</div>
+                        <small class="text-muted">Time Limit</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-3 rounded-3" style="background:#dcfce7">
+                        <div class="fw-bold text-success">{{ exam.pass_percentage }}%</div>
+                        <small class="text-muted">To Pass</small>
+                    </div>
+                </div>
+            </div>
+            <div class="alert alert-info text-start small mb-4">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                Your progress is auto-saved. The exam will auto-submit when time runs out.
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-lg w-100 mb-2">
+                    <i class="bi bi-play-fill me-2"></i>Start Exam Now
+                </button>
+            </form>
+            <a href="{% url 'exams:exam_detail' exam.slug %}" class="btn btn-light w-100">Go Back</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

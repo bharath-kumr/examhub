@@ -1,0 +1,20 @@
+{% extends "base/base.html" %}
+{% block title %}Delete Exam{% endblock %}
+{% block page_title %}Delete Exam{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4 text-center">
+            <div class="fs-1 mb-3">🗑️</div>
+            <h5 class="fw-bold mb-2">Delete "{{ exam.title }}"?</h5>
+            <p class="text-muted mb-4">This will permanently delete the exam and all student attempts. This cannot be undone.</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger w-100 mb-2">Yes, Delete</button>
+            </form>
+            <a href="{% url 'dashboard:teacher_exams' %}" class="btn btn-light w-100">Cancel</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

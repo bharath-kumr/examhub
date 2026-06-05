@@ -1,0 +1,125 @@
+{% extends "base/base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block page_title %}Exam Details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card p-4 mb-4">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                {% if exam.category %}
+                    <span class="badge rounded-pill" style="background: {{ exam.category.color|default:'#999999' }}20; color: {{ exam.category.color|default:'#999999' }};">{{ exam.category.name }}</span>
+                {% endif %}
+                <span class="badge rounded-pill badge-{{ exam.difficulty }}">{{ exam.get_difficulty_display }}</span>
+            </div>
+            <h3 class="fw-bold mb-2">{{ exam.title }}</h3>
+            <p class="text-muted mb-0">{{ exam.description }}</p>
+        </div>
+
+        <div class="card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Exam Details</h6>
+            <div class="row g-3">
+                <div class="col-6 col-md-3 text-center">
+                    <div class="p-3 rounded-3" style="background:#eef2ff">
+                        <div class="fs-4">📋</div>
+                        <div class="fw-bold">{{ exam.total_questions }}</div>
+                        <small class="text-muted">Questions</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 text-center">
+                    <div class="p-3 rounded-3" style="background:#fef9c3">
+                        <div class="fs-4">⏱️</div>
+                        <div class="fw-bold">{{ exam.duration_minutes }}min</div>
+                        <small class="text-muted">Duration</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 text-center">
+                    <div class="p-3 rounded-3" style="background:#dcfce7">
+                        <div class="fs-4">🎯</div>
+                        <div class="fw-bold">{{ exam.pass_percentage }}%</div>
+                        <small class="text-muted">Pass Mark</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 text-center">
+                    <div class="p-3 rounded-3" style="background:#fee2e2">
+                        <div class="fs-4">🔁</div>
+                        <div class="fw-bold">{{ exam.max_attempts|default:"∞" }}</div>
+                        <small class="text-muted">Max Attempts</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if attempts %}
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3">Your Previous Attempts</h6>
+            {% for attempt in attempts %}
+            <div class="d-flex align-items-center justify-content-between p-3 rounded-3 mb-2" style="background:#f8fafc">
+                <div>
+                    <span class="fw-bold">Attempt {{ forloop.counter }}</span>
+                    <small class="text-muted ms-2">{{ attempt.submitted_at|date:"M d, Y H:i" }}</small>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="fw-bold {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">
+                        {{ attempt.percentage|floatformat:0 }}%
+                    </span>
+                    <span class="badge {% if attempt.passed %}badge-easy{% else %}badge-hard{% endif %} rounded-pill">
+                        {% if attempt.passed %}Passed{% else %}Failed{% endif %}
+                    </span>
+                    <a href="{% url 'exams:exam_result' attempt.uid %}" class="btn btn-sm btn-light">
+                        <i class="bi bi-eye me-1"></i>Review
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        {% if request.user.is_student %}
+        <div class="card p-4 mb-4 text-center">
+            {% if can_attempt %}
+                <form method="post" action="{% url 'exams:start_exam' exam.slug %}">
+                    {% csrf_token %}
+                    <h6 class="fw-bold mb-2">Ready to take this exam?</h6>
+                    <p class="text-muted small">Make sure you have {{ exam.duration_minutes }} minutes uninterrupted.</p>
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-play-fill me-2"></i>Start Exam
+                    </button>
+                </form>
+            {% else %}
+                <div class="text-muted">
+                    <i class="bi bi-lock-fill fs-2 d-block mb-2"></i>
+                    You've used all attempts for this exam.
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header py-3 px-4">🏆 Leaderboard</div>
+            <div class="card-body p-0">
+                {% if leaderboard %}
+                    {% for entry in leaderboard %}
+                    <div class="d-flex align-items-center gap-3 px-4 py-3 border-bottom">
+                        <div class="fw-bold" style="width:24px">
+                            {% if forloop.counter == 1 %}🥇
+                            {% elif forloop.counter == 2 %}🥈
+                            {% elif forloop.counter == 3 %}🥉
+                            {% else %}{{ forloop.counter }}{% endif %}
+                        </div>
+                        <div class="flex-grow-1 small fw-bold">
+                            {{ entry.student.get_full_name|default:entry.student.username }}
+                        </div>
+                        <div class="fw-bold" style="color:#4f46e5">{{ entry.best_percentage|floatformat:0 }}%</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 text-muted small">Be the first on the leaderboard!</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

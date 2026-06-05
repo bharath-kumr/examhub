@@ -1,0 +1,27 @@
+{% extends "base/base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block nav_profile %}active{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 text-center">
+            <div class="user-avatar mx-auto mb-3" style="width:80px;height:80px;font-size:2rem;background:#4f46e5;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff">
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+            </div>
+            <h4 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h4>
+            <p class="text-muted mb-3">{{ user.email }}</p>
+            <span class="badge rounded-pill px-3 py-2 {% if user.is_teacher %}badge-teacher{% else %}badge-student{% endif %} mb-4">
+                {{ user.get_role_display }}
+            </span>
+            {% if user.bio %}
+                <p class="text-muted small">{{ user.bio }}</p>
+            {% endif %}
+            <a href="{% url 'accounts:profile_update' %}" class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Edit Profile
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

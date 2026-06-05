@@ -1,0 +1,135 @@
+{% extends "base/base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="mb-1 fw-bold">Hello, {{ request.user.first_name }}! 📚</h4>
+        <p class="text-muted mb-0">Track your progress and take new exams.</p>
+    </div>
+    <a href="{% url 'exams:exam_list' %}" class="btn btn-primary">
+        <i class="bi bi-search me-2"></i>Browse Exams
+    </a>
+</div>
+
+{% if in_progress %}
+<div class="alert alert-warning d-flex align-items-center gap-3 mb-4">
+    <i class="bi bi-clock-history fs-4"></i>
+    <div>
+        <strong>You have an exam in progress!</strong>
+        "{{ in_progress.exam.title }}"
+        <a href="{% url 'exams:take_exam' in_progress.uid %}" class="btn btn-sm btn-warning ms-2">Resume</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value" style="color:#4f46e5">{{ total_attempts }}</div>
+            <div class="stat-label">Exams Taken</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-success">{{ passed_count }}</div>
+            <div class="stat-label">Passed</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-danger">{{ fail_count }}</div>
+            <div class="stat-label">Failed</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-warning">{{ avg_score }}%</div>
+            <div class="stat-label">Avg Score</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header py-3 px-4">Recent Attempts</div>
+            <div class="card-body p-0">
+                {% if attempts %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Exam</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attempt in attempts %}
+                                <tr>
+                                    <td class="ps-4 fw-500">{{ attempt.exam.title|truncatechars:35 }}</td>
+                                    <td>
+                                        <span class="fw-bold {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">
+                                            {{ attempt.percentage|floatformat:0 }}%
+                                        </span>
+                                        <small class="text-muted">({{ attempt.score }}/{{ attempt.total_marks }})</small>
+                                    </td>
+                                    <td>
+                                        {% if attempt.passed %}
+                                            <span class="badge badge-easy rounded-pill">Passed</span>
+                                        {% else %}
+                                            <span class="badge badge-hard rounded-pill">Failed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><small class="text-muted">{{ attempt.submitted_at|date:"M d, Y" }}</small></td>
+                                    <td>
+                                        <a href="{% url 'exams:exam_result' attempt.uid %}" class="btn btn-sm btn-light">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-journal-text fs-1 d-block mb-2"></i>
+                        No exams taken yet. <a href="{% url 'exams:exam_list' %}">Find an exam</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header py-3 px-4">🏆 My Best Scores</div>
+            <div class="card-body p-0">
+                {% if leaderboard_entries %}
+                    <div class="list-group list-group-flush">
+                        {% for entry in leaderboard_entries %}
+                        <div class="list-group-item px-4 py-3">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="small fw-bold">{{ entry.exam.title|truncatechars:28 }}</div>
+                                    <div class="text-muted" style="font-size:.75rem">{{ entry.attempts_count }} attempt{{ entry.attempts_count|pluralize }}</div>
+                                </div>
+                                <div class="fw-bold" style="color:#4f46e5">{{ entry.best_percentage|floatformat:0 }}%</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">Complete exams to see your scores.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
