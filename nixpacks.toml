@@ -1,5 +1,5 @@
-[phases.setup]
-nixPkgs = ["python312", "pip"]
+Set-Content nixpacks.toml '[phases.setup]
+nixPkgs = ["python312"]
 
 [phases.install]
 cmds = ["pip install -r requirements.txt"]
@@ -8,4 +8,4 @@ cmds = ["pip install -r requirements.txt"]
 cmds = ["python manage.py collectstatic --noinput", "python manage.py migrate"]
 
 [start]
-cmd = "gunicorn examhub.wsgi:application --bind 0.0.0.0:$PORT"
+cmd = "gunicorn examhub.wsgi:application --bind 0.0.0.0:$PORT"'
