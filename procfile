@@ -1,0 +1,1 @@
+web: gunicorn examhub.wsgi --log-file -
